@@ -49,3 +49,45 @@ test("lower-tier operator families are available without external dependency ado
   const result = runCreativeDivergenceOrchestrator(input)
   assert.strictEqual(result.result.rawOutputs.externalDependenciesAdopted, "NONE")
 })
+
+test("V4 contextual briefs preserve the human seed and are not execution evidence", () => {
+  const result = runCreativeDivergenceOrchestrator({
+    ...input,
+    supplementaryFields: {
+      ...input.supplementaryFields,
+      mechanismNeeds: "tradeoffs,feedback",
+      mechanismNeeds_FRAME_SCOUT: "tradeoffs"
+    }
+  })
+  const briefs = JSON.parse(result.result.rawOutputs.scoutBriefs)
+  assert.strictEqual(result.status, "COMPLETE")
+  assert.strictEqual(result.allGatesPassed, true)
+  assert.strictEqual(result.isReadOnly, true)
+  assert.strictEqual(result.sideEffects, null)
+  assert.strictEqual(result.result.rawOutputs.ideationExecutionState, "BRIEFS_PREPARED_NOT_EXECUTED")
+  assert.strictEqual(briefs.length, 5)
+  for (const brief of briefs) {
+    assert.strictEqual(brief.status, "READY_FOR_AUTHORIZED_SCOUT")
+    assert.strictEqual(brief.executionState, "NOT_EXECUTED")
+    assert.strictEqual(brief.context.humanSeed, input.supplementaryFields.humanSeed)
+    assert.strictEqual(brief.peerConcepts, "NOT_INCLUDED")
+    assert.ok(brief.mechanismCards.length <= 2)
+  }
+})
+
+test("V4 prohibited operators do not produce executable briefs", () => {
+  const result = runCreativeDivergenceOrchestrator({
+    ...input,
+    supplementaryFields: {
+      ...input.supplementaryFields,
+      prohibitedOperators: DIVERGENCE_OPERATOR_FAMILIES.join(",")
+    }
+  })
+  const briefs = JSON.parse(result.result.rawOutputs.scoutBriefs)
+  assert.strictEqual(briefs.length, 5)
+  for (const brief of briefs) {
+    assert.strictEqual(brief.status, "NO_COMPATIBLE_OPERATOR")
+    assert.strictEqual(brief.executionState, "NOT_EXECUTED")
+    assert.strictEqual(brief.mechanismCards.length, 0)
+  }
+})

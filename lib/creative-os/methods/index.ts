@@ -81,3 +81,13 @@ export type {
   DivergenceScoutRole,
   DivergenceOperatorFamily
 } from "./creative-divergence-orchestrator"
+
+// Explicit advisory ideation helpers. These exports do not register new methods,
+// execute scouts, or authorize concept lock or production.
+export { buildIdeationBriefs, DEFAULT_BRIEF_OPERATORS } from "./ideation-briefs"
+export { MECHANISM_LIBRARY, selectMechanismCards } from "./mechanism-library"
+export { planEvolution } from "./concept-evolution"
+export { planInnovationDiscovery } from "./innovation-discovery"
+export type { BriefInput } from "./ideation-briefs"
+export type { Concept, EvolutionSession, EvidenceState } from "./concept-evolution"
+export type { Territory, ResearchSignal } from "./innovation-discovery"

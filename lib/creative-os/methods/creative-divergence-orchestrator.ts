@@ -7,6 +7,7 @@ import type {
   CreativeMethodExecutionResult
 } from "./types"
 import { executeMethod } from "./runtime"
+import { buildIdeationBriefs, DEFAULT_BRIEF_OPERATORS } from "./ideation-briefs"
 
 export const CREATIVE_DIVERGENCE_ORCHESTRATOR_ID = "method_creative_divergence_orchestrator"
 
@@ -77,7 +78,14 @@ export const creativeDivergenceOrchestratorDefinition: CreativeMethodDefinition 
     "supplementaryFields.prohibitedOperators",
     "supplementaryFields.trustConstraints",
     "supplementaryFields.feasibilityConstraints",
-    "supplementaryFields.domain"
+    "supplementaryFields.domain",
+    "supplementaryFields.mechanismEvidence",
+    "supplementaryFields.mechanismNeeds",
+    "supplementaryFields.mechanismNeeds_FRAME_SCOUT",
+    "supplementaryFields.mechanismNeeds_ANALOGY_SCOUT",
+    "supplementaryFields.mechanismNeeds_INVERSION_SCOUT",
+    "supplementaryFields.mechanismNeeds_CROSS_DOMAIN_SCOUT",
+    "supplementaryFields.mechanismNeeds_MECHANISM_MUTATION_SCOUT"
   ],
   outputSchemaId: "creative-divergence-orchestrator-v1",
   qualityGateIds: [
@@ -114,7 +122,8 @@ function selectOperators(preferred: string[], prohibited: string[]): DivergenceO
     .filter((v): v is DivergenceOperatorFamily => DIVERGENCE_OPERATOR_FAMILIES.includes(v as DivergenceOperatorFamily))
     .filter(v => !prohibitedSet.has(v))
 
-  const fallback = DIVERGENCE_OPERATOR_FAMILIES.filter(v => !prohibitedSet.has(v))
+  const fallback = [...DEFAULT_BRIEF_OPERATORS, ...DIVERGENCE_OPERATOR_FAMILIES]
+    .filter((v, i, all) => all.indexOf(v) === i && !prohibitedSet.has(v))
   return (preferredValid.length > 0 ? preferredValid : fallback).slice(0, 6)
 }
 
@@ -127,12 +136,15 @@ function produce(input: CreativeMethodInput): CreativeMethodResult {
   const selectedOperators = selectOperators(preferredOperators, prohibitedOperators)
   const humanSeed = fields.humanSeed?.trim() || "NONE_PROVIDED"
   const knownTropes = fields.knownTropes?.trim() || "NONE_PROVIDED"
+  const scoutBriefs = buildIdeationBriefs(input, selectedScouts, selectedOperators)
 
   const routedExistingMethods = selectedOperators
     .map(operator => ({ operator, method: EXISTING_METHOD_ROUTES[operator] }))
     .filter((entry): entry is { operator: DivergenceOperatorFamily; method: string } => Boolean(entry.method))
 
   const rawOutputs: Record<string, string> = {
+    ideationExecutionState: "BRIEFS_PREPARED_NOT_EXECUTED",
+    scoutBriefs: JSON.stringify(scoutBriefs),
     divergenceMateriality: "MATERIAL",
     scoutCount: String(scoutCount),
     selectedScouts: JSON.stringify(selectedScouts),
@@ -164,7 +176,7 @@ function produce(input: CreativeMethodInput): CreativeMethodResult {
     {
       sectionKey: "divergence-contract",
       label: "Divergence Contract",
-      content: `Run ${scoutCount} isolated scouts. First-pass peer visibility is forbidden. Agent count is not evidence of diversity.`
+      content: `Prepared ${scoutCount} advisory scout briefs; no scouts executed. Execute compatible briefs only under existing authority. First-pass peer visibility is forbidden. Agent count is not evidence of diversity.`
     },
     {
       sectionKey: "operator-plan",
@@ -172,7 +184,9 @@ function produce(input: CreativeMethodInput): CreativeMethodResult {
       content: selectedOperators.map(operator => {
         const routed = EXISTING_METHOD_ROUTES[operator]
         return routed ? `- ${operator} → reuse ${routed}` : `- ${operator} → bounded operator family`
-      }).join("\n")
+      }).join("\n") + "\n\n" + scoutBriefs.map(brief =>
+        `- ${brief.scout} [${brief.status}]: ${brief.assignment}`
+      ).join("\n")
     },
     {
       sectionKey: "blind-pool",
