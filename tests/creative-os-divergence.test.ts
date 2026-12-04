@@ -72,6 +72,21 @@ test("V4 contextual briefs preserve the human seed and are not execution evidenc
     assert.strictEqual(brief.context.humanSeed, input.supplementaryFields.humanSeed)
     assert.strictEqual(brief.peerConcepts, "NOT_INCLUDED")
     assert.ok(brief.mechanismCards.length <= 2)
+    assert.match(brief.assignment, /candidate signature action, object, interaction or rule/)
+    assert.match(brief.assignment, /first-use path/)
+    assert.match(brief.assignment, /remove the signature/)
+    assert.match(brief.assignment, /never hide material consent/)
+    assert.match(brief.assignment, /Do not force a product signature on non-product work/)
+    assert.match(brief.assignment, /no judge simulation or generated brief proves actual usability/)
+    assert.ok(brief.expectedOutput.includes("visible_user_consequence"))
+    assert.match(brief.assignment, /recognizable next action and expected effect/)
+    assert.match(brief.assignment, /same domain rules/)
+    assert.match(brief.assignment, /not the flashiest UI or smallest click count/)
+    assert.match(brief.assignment, /never fake success/)
+    assert.match(brief.assignment, /uncoached representative user task/)
+    assert.match(brief.assignment, /not independent user evidence/)
+    assert.match(brief.assignment, /TRACE when applicable/)
+    assert.match(brief.assignment, /PBPD owns implementation/)
   }
 })
 
@@ -89,5 +104,6 @@ test("V4 prohibited operators do not produce executable briefs", () => {
     assert.strictEqual(brief.status, "NO_COMPATIBLE_OPERATOR")
     assert.strictEqual(brief.executionState, "NOT_EXECUTED")
     assert.strictEqual(brief.mechanismCards.length, 0)
+    assert.doesNotMatch(brief.assignment, /candidate signature action|uncoached representative user task/)
   }
 })
