@@ -3,6 +3,7 @@ import assert from "node:assert"
 
 import { RESOURCE_REGISTRY, runResourceRadar } from "../lib/creative-os"
 import { routeCapabilities } from "../lib/creative-os/router"
+import { EXPECTED_REGISTRY_COUNT } from "./fixtures/creative-os-registry-membership"
 
 test("RR-01: no signal yields no matches and no discovery", () => {
   const before = RESOURCE_REGISTRY.length
@@ -18,8 +19,8 @@ test("RR-01: no signal yields no matches and no discovery", () => {
   assert.deepStrictEqual(result.blockedMatches, [])
   assert.strictEqual(result.topMatch, null)
   assert.strictEqual(result.discoveryRequirement, null)
-  assert.strictEqual(result.registrySnapshot.canonicalResourceCount, 20)
-  assert.strictEqual(result.registrySnapshot.evaluatedResourceCount, 20)
+  assert.strictEqual(result.registrySnapshot.canonicalResourceCount, EXPECTED_REGISTRY_COUNT)
+  assert.strictEqual(result.registrySnapshot.evaluatedResourceCount, EXPECTED_REGISTRY_COUNT)
   assert.strictEqual(RESOURCE_REGISTRY.length, before)
 })
 
@@ -246,6 +247,6 @@ test("RR-01: registry V2 is not consulted by radar", () => {
     currentAuthority: "SUGGEST"
   })
 
-  assert.strictEqual(result.registrySnapshot.canonicalResourceCount, 20)
+  assert.strictEqual(result.registrySnapshot.canonicalResourceCount, EXPECTED_REGISTRY_COUNT)
   assert.ok(result.decision === "USE_EXISTING" || result.decision === "DISCOVERY_REQUIRED" || result.decision === "EXISTING_MATCH_AUTHORITY_BLOCKED" || result.decision === "EXISTING_MATCH_COMPATIBILITY_BLOCKED")
 })

@@ -14,6 +14,7 @@ import {
 } from "../lib/creative-os"
 import { getRegisteredAdapters } from "../lib/creative-os/film-kit/adapters"
 import { directorFixtures } from "../lib/director/fixtures"
+import { EXPECTED_REGISTRY_COUNT, EXPECTED_REGISTRY_IDS } from "./fixtures/creative-os-registry-membership"
 
 function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value))
@@ -30,13 +31,23 @@ test("EXECUTION_EVIDENCE_COVERAGE_GATE", () => {
   const evidenceIds = Object.keys(RESOURCE_EXECUTION_EVIDENCE).sort()
   const evidenceRecords = getAllResourceExecutionEvidence()
 
-  assert.strictEqual(RESOURCE_REGISTRY.length, 20)
-  assert.strictEqual(RESOURCE_EXECUTION_EVIDENCE_COUNT, 20)
-  assert.strictEqual(evidenceRecords.length, 20)
+  assert.strictEqual(RESOURCE_REGISTRY.length, EXPECTED_REGISTRY_COUNT)
+  assert.strictEqual(RESOURCE_EXECUTION_EVIDENCE_COUNT, EXPECTED_REGISTRY_COUNT)
+  assert.strictEqual(evidenceRecords.length, EXPECTED_REGISTRY_COUNT)
   assert.deepStrictEqual(evidenceIds, registryIds)
-  assert.strictEqual(new Set(evidenceIds).size, 20)
-  assert.strictEqual(new Set(evidenceRecords.map((record) => record.resourceId)).size, 20)
+  assert.strictEqual(new Set(evidenceIds).size, EXPECTED_REGISTRY_COUNT)
+  assert.strictEqual(new Set(evidenceRecords.map((record) => record.resourceId)).size, EXPECTED_REGISTRY_COUNT)
   assert.strictEqual(evidenceRecords.filter((record) => !registryIds.includes(record.resourceId)).length, 0)
+})
+
+test("REGISTRY_MEMBERSHIP_GATE", () => {
+  // Membership, not just size: the registry and its evidence cover exactly the intended resources.
+  assert.deepStrictEqual(RESOURCE_REGISTRY.map((resource) => resource.id).sort(), [...EXPECTED_REGISTRY_IDS].sort())
+  assert.deepStrictEqual(Object.keys(RESOURCE_EXECUTION_EVIDENCE).sort(), [...EXPECTED_REGISTRY_IDS].sort())
+  const orchestrator = getResourceExecutionEvidence("res_creative_divergence_orchestrator")
+  assert.strictEqual(orchestrator?.executionBoundary, "PLANNING_ONLY")
+  assert.strictEqual(isResourceStructurallyExecutable("res_creative_divergence_orchestrator"), false)
+  assert.strictEqual(isResourcePlanningOnly("res_creative_divergence_orchestrator"), true)
 })
 
 test("CORE_METHOD_EXECUTION_GATE", () => {
@@ -249,7 +260,7 @@ test("REGISTRY_IMMUTABILITY_GATE", () => {
   getAllResourceExecutionEvidence()
   getResourceExecutionEvidence("res_open_kimi_ppt")
   assert.strictEqual(RESOURCE_REGISTRY.length, before)
-  assert.strictEqual(before, 20)
+  assert.strictEqual(before, EXPECTED_REGISTRY_COUNT)
 })
 
 test("NO_EXTERNAL_SIDE_EFFECT_GATE", () => {
@@ -257,8 +268,8 @@ test("NO_EXTERNAL_SIDE_EFFECT_GATE", () => {
   const adapterBefore = getRegisteredAdapters().length
   const evidenceBefore = RESOURCE_EXECUTION_EVIDENCE_COUNT
 
-  assert.strictEqual(registryBefore, 20)
+  assert.strictEqual(registryBefore, EXPECTED_REGISTRY_COUNT)
   assert.strictEqual(adapterBefore, getRegisteredAdapters().length)
-  assert.strictEqual(evidenceBefore, 20)
-  assert.strictEqual(getAllResourceExecutionEvidence().length, 20)
+  assert.strictEqual(evidenceBefore, EXPECTED_REGISTRY_COUNT)
+  assert.strictEqual(getAllResourceExecutionEvidence().length, EXPECTED_REGISTRY_COUNT)
 })

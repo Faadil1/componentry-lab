@@ -8,6 +8,7 @@ import {
   adaptV1RegistryToV2,
   METHOD_DOMAIN_BY_RESOURCE_ID
 } from "../lib/creative-os/library-v2"
+import { EXPECTED_REGISTRY_COUNT } from "./fixtures/creative-os-registry-membership"
 
 function jsonClone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T
@@ -59,9 +60,9 @@ function captureRoutingMatrix() {
 test("V1_COUNTS_AND_PRIMARY_PROJECTION_GATE", () => {
   const projections = adaptV1RegistryToV2()
 
-  assert.equal(RESOURCE_REGISTRY.length, 20)
+  assert.equal(RESOURCE_REGISTRY.length, EXPECTED_REGISTRY_COUNT)
   assert.equal(METHOD_DEFINITIONS.length, 6)
-  assert.equal(projections.length, 20)
+  assert.equal(projections.length, EXPECTED_REGISTRY_COUNT)
 })
 
 test("PRIMARY_IDENTITY_ONE_TO_ONE_GATE", () => {
@@ -69,7 +70,7 @@ test("PRIMARY_IDENTITY_ONE_TO_ONE_GATE", () => {
   const ids = projections.map((projection) => projection.primary.id)
   const uniqueIds = new Set(ids)
 
-  assert.equal(uniqueIds.size, 20)
+  assert.equal(uniqueIds.size, EXPECTED_REGISTRY_COUNT)
   assert.deepStrictEqual(ids, RESOURCE_REGISTRY.map((resource) => resource.id))
 })
 

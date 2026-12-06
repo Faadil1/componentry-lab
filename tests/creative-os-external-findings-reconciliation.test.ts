@@ -10,6 +10,7 @@ import {
   type ResourceEntity,
   type SourceEntity
 } from "../lib/creative-os/library-v2"
+import { EXPECTED_REGISTRY_COUNT } from "./fixtures/creative-os-registry-membership"
 
 const EXPECTED_EXTERNAL_FINDING_IDS = [
   "src_21st_dev",
@@ -33,14 +34,14 @@ test("LIVE_LIBRARY_V2_PRESERVES_LEGACY_ENGINE_AND_ADDS_EXTERNAL_FINDINGS", () =>
   const live = buildLiveLibraryV2ReadModel()
 
   assert.equal(legacy.valid, true)
-  assert.equal(legacy.entities.length, 20)
+  assert.equal(legacy.entities.length, EXPECTED_REGISTRY_COUNT)
   assert.equal(legacy.countsByKind.REFERENCE, 0)
 
   assert.equal(live.valid, true)
-  assert.equal(live.entities.length, 34)
+  assert.equal(live.entities.length, EXPECTED_REGISTRY_COUNT + 14) // registry projections + 14 external findings
   assert.deepStrictEqual(live.countsByKind, {
     SOURCE: 7,
-    RESOURCE: 6,
+    RESOURCE: 7,
     REFERENCE: 12,
     METHOD: 6,
     PROVIDER: 3
