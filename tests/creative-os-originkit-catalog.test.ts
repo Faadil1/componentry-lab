@@ -14,6 +14,7 @@ import {
   normalizeOriginkitCatalogSnapshot,
   validateOriginkitCatalogSnapshot
 } from "../lib/creative-os/integrations/originkit"
+import { EXPECTED_REGISTRY_COUNT } from "./fixtures/creative-os-registry-membership"
 
 const baseSnapshot = {
   schemaVersion: ORIGINKIT_CATALOG_SCHEMA_VERSION,
@@ -244,7 +245,7 @@ test("REGISTRY_IMMUTABILITY_GATE", () => {
   const snapshot = normalizeOriginkitCatalogSnapshot(clone(baseSnapshot))
   mapOriginkitCatalogEntryToDiscoveryCandidateInput(snapshot, snapshot.catalogEntries[0])
   assert.strictEqual(RESOURCE_REGISTRY.length, before)
-  assert.strictEqual(before, 20)
+  assert.strictEqual(before, EXPECTED_REGISTRY_COUNT)
 })
 
 test("EXECUTION_EVIDENCE_NON_ELEVATION_GATE", () => {

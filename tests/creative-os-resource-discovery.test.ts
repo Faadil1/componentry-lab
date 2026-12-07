@@ -2,6 +2,7 @@ import test from "node:test"
 import assert from "node:assert"
 
 import { RESOURCE_REGISTRY, runResourceRadar, runResourceDiscovery } from "../lib/creative-os"
+import { EXPECTED_REGISTRY_COUNT } from "./fixtures/creative-os-registry-membership"
 
 const requirement = {
   capabilityGap: "resource-provenance-core",
@@ -314,7 +315,7 @@ test("REGISTRY_IMMUTABILITY_GATE", () => {
   const before = RESOURCE_REGISTRY.length
   runResourceDiscovery(requirement, [canonicalCandidate])
   assert.strictEqual(RESOURCE_REGISTRY.length, before)
-  assert.strictEqual(before, 20)
+  assert.strictEqual(before, EXPECTED_REGISTRY_COUNT)
 })
 
 test("NO_EXECUTION_SIDE_EFFECT_GATE", () => {
@@ -324,7 +325,7 @@ test("NO_EXECUTION_SIDE_EFFECT_GATE", () => {
   assert.strictEqual(result.canonicalCollisionCount, 0)
   assert.strictEqual(result.nextAction, "HUMAN_REVIEW_REQUIRED")
   assert.strictEqual(RESOURCE_REGISTRY.length, before)
-  assert.strictEqual(before, 20)
+  assert.strictEqual(before, EXPECTED_REGISTRY_COUNT)
 })
 
 test("RR01_NON_REGRESSION_GATE", () => {

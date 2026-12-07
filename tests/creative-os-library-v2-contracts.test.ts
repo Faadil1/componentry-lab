@@ -24,6 +24,7 @@ import type {
   ResourceEntity,
   SourceEntity,
 } from "../lib/creative-os/library-v2"
+import { EXPECTED_REGISTRY_COUNT } from "./fixtures/creative-os-registry-membership"
 
 type NoAny<T> = 0 extends (1 & T) ? never : T
 
@@ -246,8 +247,8 @@ test("VALIDATION_GATE", () => {
 
   assert.equal(validation.valid, true)
   assert.deepStrictEqual(validation.errors, [])
-  assert.equal(validation.primaryProjectionCount, 20)
-  assert.equal(validation.uniquePrimaryIdCount, 20)
+  assert.equal(validation.primaryProjectionCount, EXPECTED_REGISTRY_COUNT)
+  assert.equal(validation.uniquePrimaryIdCount, EXPECTED_REGISTRY_COUNT)
   assert.equal(validation.expectedMethodCount, 6)
 })
 

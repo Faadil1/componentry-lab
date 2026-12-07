@@ -72,6 +72,12 @@ export const RESOURCE_EXECUTION_EVIDENCE = {
   res_physical_situation_storyboarder: internalMethodEvidence("res_physical_situation_storyboarder", "physical-situation-storyboarder"),
   res_library_first_composition_router: internalMethodEvidence("res_library_first_composition_router", "library-first-composition-router"),
 
+  res_creative_divergence_orchestrator: planningOnlyEvidence(
+    "res_creative_divergence_orchestrator",
+    ["lib/creative-os/methods/creative-divergence-orchestrator.ts", "tests/creative-os-divergence.test.ts"],
+    ["TEST_CANDIDATE skill with SUGGEST authority: returns an isolated-divergence plan; it never runs scouts or selects a concept."]
+  ),
+
   res_ai_camera_movements: metadataOnlyEvidence(
     "res_ai_camera_movements",
     ["lib/creative-os/registry.ts", "tests/creative-os.test.ts"],
