@@ -12,6 +12,7 @@ import {
 } from "../lib/creative-os/library-v2"
 import { validateLibraryV2Projection } from "../lib/creative-os/library-v2/validation"
 import type { LibraryEntityKind, MethodDomain, LibraryV2Entity } from "../lib/creative-os/library-v2"
+import { EXPECTED_REGISTRY_COUNT } from "./fixtures/creative-os-registry-membership"
 
 const EXPECTED_KINDS: readonly LibraryEntityKind[] = LIBRARY_V2_ENTITY_KINDS
 const EXPECTED_DOMAINS: readonly MethodDomain[] = LIBRARY_V2_METHOD_DOMAINS
@@ -79,7 +80,7 @@ test("READ_MODEL_VALID_BUILD_GATE", () => {
 
   assert.equal(model.valid, true)
   assert.deepStrictEqual(model.errors, [])
-  assert.equal(model.entities.length, 20)
+  assert.equal(model.entities.length, EXPECTED_REGISTRY_COUNT)
 })
 
 test("READ_MODEL_ENTITY_KIND_COUNTS_GATE", () => {
@@ -87,7 +88,7 @@ test("READ_MODEL_ENTITY_KIND_COUNTS_GATE", () => {
 
   assert.deepStrictEqual(model.countsByKind, {
     SOURCE: 5,
-    RESOURCE: 6,
+    RESOURCE: 7, // includes the SKILL res_creative_divergence_orchestrator
     REFERENCE: 0,
     METHOD: 6,
     PROVIDER: 3
@@ -134,7 +135,7 @@ test("READ_MODEL_KIND_FILTER_GATE", () => {
   }
 
   assert.equal(listLibraryV2EntitiesByKind(model, "SOURCE").length, 5)
-  assert.equal(listLibraryV2EntitiesByKind(model, "RESOURCE").length, 6)
+  assert.equal(listLibraryV2EntitiesByKind(model, "RESOURCE").length, 7)
   assert.equal(listLibraryV2EntitiesByKind(model, "REFERENCE").length, 0)
   assert.equal(listLibraryV2EntitiesByKind(model, "METHOD").length, 6)
   assert.equal(listLibraryV2EntitiesByKind(model, "PROVIDER").length, 3)
