@@ -63,13 +63,26 @@ export const DEFAULT_BRIEF_OPERATORS = [
   "CROSS_DOMAIN_RECOMBINATION", "SCALE_TIME_ROLE_SHIFT", "ANALOGICAL_TRANSFER"
 ] as const
 
+// Seed status is derived from the seed text itself; only a genuine absence may be declared by the caller.
+function seedContext(fields: Record<string, string | undefined>) {
+  const humanSeed = fields.humanSeed?.trim() || "NONE_PROVIDED"
+  const provided = humanSeed !== "NONE_PROVIDED"
+  const absent = !provided && fields.humanSeedStatus?.trim() === "ABSENT_CONFIRMED"
+  return {
+    humanSeed,
+    humanSeedStatus: provided ? "PROVIDED" : absent ? "ABSENT_CONFIRMED" : "NOT_RECORDED",
+    humanSeedProvenance: provided ? fields.humanSeedProvenance?.trim() || "NOT_RECORDED" : absent ? "NOT_APPLICABLE" : "NOT_RECORDED",
+    humanSeedAbsenceReason: absent ? fields.humanSeedAbsenceReason?.trim() || "NOT_RECORDED" : provided ? "NOT_APPLICABLE" : "NOT_RECORDED"
+  }
+}
+
 export function buildIdeationBriefs(input: BriefInput, scouts: readonly string[], operators: readonly string[]) {
   const fields = input.supplementaryFields ?? {}
   const context = {
     problem: fields.problemFrame?.trim() || input.subjectDescription,
     objective: fields.projectObjective?.trim() || "UNSPECIFIED",
     projectContext: input.subjectContext,
-    humanSeed: fields.humanSeed?.trim() || "NONE_PROVIDED",
+    ...seedContext(fields),
     knownTropes: fields.knownTropes?.trim() || "NONE_PROVIDED",
     trustConstraints: fields.trustConstraints?.trim() || "UNSPECIFIED",
     feasibilityConstraints: fields.feasibilityConstraints?.trim() || "UNSPECIFIED",
